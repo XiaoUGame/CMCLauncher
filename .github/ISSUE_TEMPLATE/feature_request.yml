@@ -1,34 +1,34 @@
 name: Feature request/新功能需求
-description: Suggest a new feature or an improvement to existing functionality.
+description: Suggest a new feature or an improvement to existing functionality./建议新增功能或改进现有功能。
 title: '[Feature] '
 labels: ['- Feat', 'New issue']
 body:
   - type: markdown
     attributes:
-      value: Search existing requests first. Keep each issue focused on one suggestion so it is easier to discuss and track.
-      提交前，请先搜索相似的issue。
-      
+      value: |
+        Search existing requests first. Keep each issue focused on one suggestion so it is easier to discuss and track.
+        提交前，请先搜索是否已有相似的 issue。每个 issue 只聚焦一个建议，便于讨论和跟进。
   - type: textarea
     id: problem
     attributes:
-      label: Use case and problem/使用情况和问题
-      description: When would you need this feature? What is difficult or inconvenient about the current workflow?
+      label: Use case and problem/使用场景与问题
+      description: When would you need this feature? What is difficult or inconvenient about the current workflow?/你在什么场景下需要这个功能？当前有哪些不方便的地方？
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed improvement/建议的改进
-      description: Describe how you would like it to work. Sketches and screenshots are welcome.
+      label: Proposed improvement/建议的改进方案
+      description: Describe how you would like it to work. Sketches and screenshots are welcome./请描述你希望它如何工作，最好附上草图或截图。
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternatives/备选
-      description: How do you handle this today, and what are the limitations?
+      label: Alternatives/备选方案
+      description: How do you handle this today, and what are the limitations?/你目前是如何处理这个需求的？存在哪些局限？
   - type: textarea
     id: context
     attributes:
-      label: Additional context/附加内容
-      description: Add relevant documentation, reference links, or examples.
+      label: Additional context/补充信息
+      description: Add relevant documentation, reference links, or examples./可补充相关文档、参考链接或示例。

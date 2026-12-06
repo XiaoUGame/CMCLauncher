@@ -1,5 +1,5 @@
-name: Optimization request
-description: Suggest improvements to performance, usability, or an existing workflow.
+name: Optimization request/优化建议
+description: Suggest improvements to performance, usability, or an existing workflow./建议改进性能、易用性或现有工作流程。
 title: '[Optimization] '
 labels: ['- Opt', 'New issue']
 body:
@@ -7,28 +7,30 @@ body:
     attributes:
       value: |
         Search existing issues before submitting a suggestion.
+        提交建议前，请先搜索是否已有相似的 issue。
         Use Feature request for new functionality and Bug report for errors or broken behavior.
+        新增功能请使用「Feature request」，错误或异常行为请使用「Bug report」。
   - type: textarea
     id: current-behavior
     attributes:
-      label: What could work better?
-      description: Describe the existing feature or workflow and what makes it slow or inconvenient.
+      label: What could work better?/哪里可以做得更好？
+      description: Describe the existing feature or workflow and what makes it slow or inconvenient./请描述现有的功能或流程，以及它慢在哪里、不方便在哪里。
     validations:
       required: true
   - type: textarea
     id: improvement
     attributes:
-      label: Suggested improvement
-      description: Describe the change you would like and how it would help.
+      label: Suggested improvement/建议的改进
+      description: Describe the change you would like and how it would help./请描述你希望做出的改动，以及它能带来什么帮助。
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
-      label: Environment and measurements (if applicable)
-      description: For performance issues, include launcher and Windows versions, relevant hardware, and any timings or memory measurements.
+      label: Environment and measurements (if applicable)/环境与测量数据（若适用）
+      description: For performance issues, include launcher and OS versions, relevant hardware, and any timings or memory measurements./若涉及性能问题，请提供启动器与系统版本、相关硬件信息，以及耗时或内存占用等测量数据。
   - type: textarea
     id: context
     attributes:
-      label: Additional context
-      description: Add examples, screenshots, or reference links. Remove private information before sharing.
+      label: Additional context/补充信息
+      description: Add examples, screenshots, or reference links. Remove private information before sharing./可补充示例、截图或参考链接。分享前请先移除隐私信息。

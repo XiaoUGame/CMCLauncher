@@ -1,5 +1,5 @@
-name: Bug report/Bug反馈
-description: Report a crash, error, or unexpected behavior in CMCLauncher.
+name: Bug report/Bug 反馈
+description: Report a crash, error, or unexpected behavior in CMCLauncher./报告 CMCLauncher 的崩溃、错误或异常行为。
 title: '[Bug] '
 labels: ['- BUG', 'New issue']
 body:
@@ -7,14 +7,14 @@ body:
     attributes:
       value: |
         Search existing issues before submitting a new report.
-        提交前，请先搜索相似的issue。
+        提交前，请先搜索是否已有相似的 issue。
         Remove access tokens, device authorization codes, email addresses, and other personal information from logs and screenshots. Do not upload settings.json or account files.
-        请在提交前移除个人隐私信息。
+        提交前请从日志和截图中移除访问令牌、设备授权码、邮箱地址等个人信息，请勿上传 settings.json 或账号文件。
   - type: input
     id: launcher-version
     attributes:
       label: CMCLauncher version/启动器版本
-      description: For a source build, include the commit SHA./若使用源码构建，填写commit SHA。
+      description: For a source build, include the commit SHA./若使用源码构建，请填写对应的 commit SHA。
       placeholder: x.x.x
     validations:
       required: true
@@ -29,7 +29,7 @@ body:
     id: description
     attributes:
       label: What happened?/发生了什么？
-      description: Describe the actual behavior and what you expected to happen.
+      description: Describe the actual behavior and what you expected to happen./请描述实际表现以及你期望的结果。
     validations:
       required: true
   - type: textarea
@@ -45,18 +45,18 @@ body:
   - type: textarea
     id: game-environment
     attributes:
-      label: Game and Java environment (if applicable)/游戏和Java环境（若可用）
-      description: Include the Minecraft version, mod loader and version, Java version, and modpack name if used.
+      label: Game and Java environment (if applicable)/游戏与 Java 环境（若适用）
+      description: Include the Minecraft version, mod loader and version, Java version, and modpack name if used./请填写 Minecraft 版本、模组加载器及其版本、Java 版本；若使用整合包，请注明整合包名称。
       placeholder: Minecraft 26.3 / Fabric / Java 27
   - type: textarea
     id: logs
     attributes:
-      label: Logs, error messages, and screenshots/日志，错误信息，截图
-      description: Paste relevant errors or attach logs and screenshots. Launcher logs are in the logs folder beside the executable; game logs are in the instance's logs folder.
+      label: Logs, error messages, and screenshots/日志、错误信息,截图
+      description: Paste relevant errors or attach logs and screenshots. Launcher logs are in the logs folder beside the executable; game logs are in the instance's logs folder./请粘贴相关报错信息，或附上日志与截图。启动器日志位于可执行文件旁的 logs 文件夹，游戏日志位于对应实例的 logs 文件夹。
     validations:
       required: true
   - type: textarea
     id: additional-context
     attributes:
-      label: Additional context
-      description: Does this happen every time? Are you using a proxy? What troubleshooting have you tried?
+      label: Additional context/补充信息
+      description: Does this happen every time? Are you using a proxy? What troubleshooting have you tried?/该问题是否每次都会出现？是否使用了代理？你尝试过哪些排查步骤？
