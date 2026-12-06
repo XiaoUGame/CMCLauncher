@@ -1,4 +1,4 @@
-name: Bug report
+name: Bug report/Bug反馈
 description: Report a crash, error, or unexpected behavior in CMCLauncher.
 title: '[Bug] '
 labels: ['- BUG', 'New issue']
@@ -11,7 +11,7 @@ body:
   - type: input
     id: launcher-version
     attributes:
-      label: CMCLauncher version
+      label: CMCLauncher version/启动器版本
       description: For a source build, include the commit SHA.
       placeholder: x.x.x
     validations:
@@ -19,21 +19,21 @@ body:
   - type: input
     id: windows-version
     attributes:
-      label: System version
+      label: System version/系统版本
       placeholder: Windows/Linux/macOS
     validations:
       required: true
   - type: textarea
     id: description
     attributes:
-      label: What happened?
+      label: What happened?/发生了什么？
       description: Describe the actual behavior and what you expected to happen.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
+      label: Steps to reproduce/复现步骤
       placeholder: |
         1. Open...
         2. Click...
