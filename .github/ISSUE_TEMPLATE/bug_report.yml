@@ -7,12 +7,14 @@ body:
     attributes:
       value: |
         Search existing issues before submitting a new report.
+        提交前，请先搜索相似的issue。
         Remove access tokens, device authorization codes, email addresses, and other personal information from logs and screenshots. Do not upload settings.json or account files.
+        请在提交前移除个人隐私信息。
   - type: input
     id: launcher-version
     attributes:
       label: CMCLauncher version/启动器版本
-      description: For a source build, include the commit SHA.
+      description: For a source build, include the commit SHA./若使用源码构建，填写commit SHA。
       placeholder: x.x.x
     validations:
       required: true
@@ -43,13 +45,13 @@ body:
   - type: textarea
     id: game-environment
     attributes:
-      label: Game and Java environment (if applicable)
+      label: Game and Java environment (if applicable)/游戏和Java环境（若可用）
       description: Include the Minecraft version, mod loader and version, Java version, and modpack name if used.
-      placeholder: Minecraft 1.21.1 / Fabric / Java 21
+      placeholder: Minecraft 26.3 / Fabric / Java 27
   - type: textarea
     id: logs
     attributes:
-      label: Logs, error messages, and screenshots
+      label: Logs, error messages, and screenshots/日志，错误信息，截图
       description: Paste relevant errors or attach logs and screenshots. Launcher logs are in the logs folder beside the executable; game logs are in the instance's logs folder.
     validations:
       required: true
