@@ -1,4 +1,4 @@
-name: Feature request
+name: Feature request/新功能需求
 description: Suggest a new feature or an improvement to existing functionality.
 title: '[Feature] '
 labels: ['- Feat', 'New issue']
@@ -6,27 +6,29 @@ body:
   - type: markdown
     attributes:
       value: Search existing requests first. Keep each issue focused on one suggestion so it is easier to discuss and track.
+      提交前，请先搜索相似的issue。
+      
   - type: textarea
     id: problem
     attributes:
-      label: Use case and problem
+      label: Use case and problem/使用情况和问题
       description: When would you need this feature? What is difficult or inconvenient about the current workflow?
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed improvement
+      label: Proposed improvement/建议的改进
       description: Describe how you would like it to work. Sketches and screenshots are welcome.
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternatives
+      label: Alternatives/备选
       description: How do you handle this today, and what are the limitations?
   - type: textarea
     id: context
     attributes:
-      label: Additional context
+      label: Additional context/附加内容
       description: Add relevant documentation, reference links, or examples.
