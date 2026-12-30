@@ -77,6 +77,7 @@ public record DirectPluginInfo : PluginManifest
     [JsonRequired] public string? LicenseFile { get; init; } = null!;
     // 下载信息。/ The download information.
     [JsonRequired] public DirectDownload Download { get; init; } = null!;
+    public bool MigratedFromArchive { get; init; }
     // 插件 Logo。/ The plugin logo.
     public PluginLogo? Logo { get; init; }
 }
@@ -253,7 +254,9 @@ public record PluginEnvironment(string Framework, string Platform, string Archit
     // Checks whether the current environment matches the given UI
     // framework/platform/architecture sets.
     public bool Matches(string framework, string[] platforms, string[] architectures) =>
-        Framework == framework && platforms.Contains(Platform) && architectures.Contains(Architecture);
+        Framework.Equals(framework, StringComparison.OrdinalIgnoreCase) &&
+        platforms.Contains(Platform, StringComparer.OrdinalIgnoreCase) &&
+        architectures.Contains(Architecture, StringComparer.OrdinalIgnoreCase);
 
     // 判断当前启动器版本与 API 版本是否满足要求。
     // Checks whether the current launcher version and API version meet

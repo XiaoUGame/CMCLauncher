@@ -324,7 +324,8 @@ public sealed class PluginStore
                         Changelog = "Migrated from a legacy ZIP plugin package.",
                         LicenseFile = File.Exists(Path.Combine(directory, "LICENSE")) ? "LICENSE" : null,
                         Download = download,
-                        Localizations = manifest.Localizations
+                        Localizations = manifest.Localizations,
+                        MigratedFromArchive = true
                     };
                     await PluginFiles.WriteAsync(infoPath, converted, token).ConfigureAwait(false);
                     next[index] = plugin with { Manifest = converted };

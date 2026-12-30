@@ -77,7 +77,7 @@ public sealed class PluginRuntime<TControl>(PluginStore store) where TControl : 
         {
             touched.Add(manifest.Id);
             Assembly assembly;
-            if (manifest is DirectPluginInfo)
+            if (manifest is DirectPluginInfo { MigratedFromArchive: false })
             {
                 // Direct entries contain only one DLL. Loading its bytes leaves the installed file movable.
                 using var stream = File.OpenRead(path);

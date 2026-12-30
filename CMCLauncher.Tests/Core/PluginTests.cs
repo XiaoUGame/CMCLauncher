@@ -89,6 +89,7 @@ internal static class PluginTests
             await File.ReadAllTextAsync(Path.Combine(oldPluginDirectory, "info.json"), ct), PluginRegistry.Json)!;
         Check(oldPlugin.Manifest.Id == manifest.Id && convertedInfo.Download.Kind == "dll" &&
             convertedInfo.Download.Path == entry.Assembly && convertedInfo.LicenseFile is null &&
+            convertedInfo.MigratedFromArchive &&
             File.Exists(Path.Combine(oldPluginDirectory, "plugin.json")) &&
             File.Exists(Path.Combine(oldRoot, "plugins", "index.json")),
             "Legacy ZIP plugin is converted to direct metadata without removing its original files");
@@ -100,6 +101,31 @@ internal static class PluginTests
 
         var release = new PluginRelease("1.0.0", "0.1", "1.0.5", null, false, "stable", DateTimeOffset.UtcNow,
             false, false, null, "Initial version", [Package(payload)], []);
+        var oldWinUiEnvironment = environment with { Framework = "winui" };
+        var oldWinUiPayload = Bundle(manifest with
+        {
+            EntryPoints = [entry with { UiFramework = "WinUI", Platforms = ["Windows"], Architectures = ["X64"] }]
+        });
+        var oldWinUiPackage = Package(oldWinUiPayload) with
+        {
+            UiFramework = "WinUI", Platforms = ["Windows"], Architectures = ["X64"]
+        };
+        var oldWinUiRelease = release with { Packages = [oldWinUiPackage] };
+        var oldWinUiDetail = new PluginDetails(1, manifest.Id, manifest.Name, manifest.Author, manifest.Description,
+            manifest.Category, manifest.Icon, manifest.License, false, false,
+            new() { ["stable"] = release.Version }, [oldWinUiRelease]);
+        var oldWinUiStore = new PluginStore(Path.Combine(root, "legacy-winui"), http, oldWinUiEnvironment, index);
+        handler.Payload[packageUrl] = oldWinUiPayload;
+        await oldWinUiStore.InstallAsync(oldWinUiDetail, oldWinUiRelease, null, ct);
+        await oldWinUiStore.ChangeAsync(manifest.Id, plugin => plugin with { Enabled = false }, ct);
+        var oldWinUiMarket = new PluginMarket<object>(oldWinUiStore, _ => throw new InvalidOperationException());
+        await oldWinUiMarket.InitializeAsync(ct);
+        var migratedWinUi = oldWinUiStore.Installed.Single();
+        Check(oldWinUiEnvironment.Incompatibility(oldWinUiRelease) is null &&
+            await oldWinUiStore.ReadManifestAsync(oldWinUiStore.InstallDirectory(migratedWinUi), ct) is
+                DirectPluginInfo { MigratedFromArchive: true },
+            "Legacy WinUI ZIP plugins install and migrate with case-insensitive target identifiers");
+
         var alpha = release with { Version = "2.0.0-alpha.1", Channel = "alpha" };
         var preview = alpha with { Version = "2.0.0-alpha.2", Preview = true };
         var detail = new PluginDetails(1, "fixture", "Fixture", "Tests", "Integration fixture", "utilities",
