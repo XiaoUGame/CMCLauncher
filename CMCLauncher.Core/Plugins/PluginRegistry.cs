@@ -363,7 +363,8 @@ public sealed class PluginRegistry(HttpClient http, string cacheDirectory, Uri? 
                     item.Download?.Kind != "dll" || item.Download.Path != item.EntryPoints[0].Assembly ||
                     PluginFiles.Relative(item.Download.Path).Contains('/') ||
                     !item.Download.Path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ||
-                    string.IsNullOrWhiteSpace(item.EntryPoints[0].Type))
+                    string.IsNullOrWhiteSpace(item.EntryPoints[0].Type) ||
+                    string.IsNullOrWhiteSpace(item.LicenseFile))
                     throw new InvalidDataException("Direct plugin metadata disagrees with index");
                 PluginFiles.Relative(item.Icon);
                 PluginFiles.Relative(item.Changelog);

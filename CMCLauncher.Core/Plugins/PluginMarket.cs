@@ -339,6 +339,7 @@ public sealed class PluginMarket<TControl>(PluginStore store, Func<InstalledPlug
         {
             if (initialized)
                 return;
+            await store.MigrateLegacyPluginsAsync(token);
             foreach (var plugin in store.Installed.Where(p => p.RemoveOnRestart).ToArray())
                 await RemoveNowAsync(plugin, token);
             if (!store.SafeMode && store.Installed.Any(p => p.Enabled))

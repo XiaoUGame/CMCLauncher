@@ -48,6 +48,8 @@ public sealed class PluginStore
     private readonly SemaphoreSlim gate = new(1);
     private InstalledPlugin[] installed = Array.Empty<InstalledPlugin>();
     private sealed record LocalIndex(int SchemaVersion, InstalledPlugin[] Plugins);
+    private string? loadedIndexPath;
+    private bool indexNeedsMigration;
 
     public PluginStore(string launcherRoot, HttpClient http, PluginEnvironment environment, Uri? registry = null, string? programDirectory = null, Action<string>? diagnostic = null)
     {
@@ -82,14 +84,23 @@ public sealed class PluginStore
                     ValidateRecord(plugin);
                 if (installed.Select(p => p.Manifest.Id).Distinct().Count() != installed.Length)
                     throw new InvalidDataException("Duplicate installed plugin");
+                loadedIndexPath = existingState;
+                indexNeedsMigration = document.ValueKind == JsonValueKind.Array ||
+                    !SamePath(existingState, statePath);
             }
         }
         catch (Exception error) when (error is IOException or InvalidDataException or JsonException or ArgumentException or FormatException or UnauthorizedAccessException)
         {
             ReadError = error.Message;
             installed = Array.Empty<InstalledPlugin>();
+            loadedIndexPath = null;
+            indexNeedsMigration = false;
         }
     }
+
+    private static bool SamePath(string left, string right) =>
+        string.Equals(Path.GetFullPath(left), Path.GetFullPath(right),
+            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
     private static string ResolveInstallationRoot(string? programDirectory, string profileRoot, string platform)
     {
@@ -157,8 +168,13 @@ public sealed class PluginStore
             var id = PluginFiles.Id(plugin.Manifest.Id);
             var folder = PluginFiles.Id(plugin.Folder);
             var path = Path.Combine(root, id, folder);
+            if (Directory.Exists(path))
+                return path;
+            var profile = Path.Combine(profileRoot, id, folder);
+            if (Directory.Exists(profile))
+                return profile;
             var legacy = Path.Combine(legacyRoot, id, folder);
-            return !Directory.Exists(path) && Directory.Exists(legacy) ? legacy : path;
+            return Directory.Exists(legacy) ? legacy : path;
         }
         if (PluginFiles.Relative(name).Contains('/') || name.StartsWith('.') ||
             name.Equals("registry-cache", StringComparison.OrdinalIgnoreCase) ||
@@ -256,6 +272,80 @@ public sealed class PluginStore
             next.Add(value);
         await PluginFiles.WriteAsync(statePath, new LocalIndex(1, next.ToArray()), token).ConfigureAwait(false);
         installed = next.ToArray();
+        loadedIndexPath = statePath;
+        indexNeedsMigration = false;
+    }
+
+    public async Task MigrateLegacyPluginsAsync(CancellationToken token = default)
+    {
+        await gate.WaitAsync(token).ConfigureAwait(false);
+        try
+        {
+            if (ReadError is not null)
+                throw new InvalidDataException($"Plugin installation record requires recovery: {ReadError}");
+            if (indexNeedsMigration && loadedIndexPath is not null &&
+                !SamePath(loadedIndexPath, statePath) && File.Exists(statePath))
+                throw new IOException("A plugin installation index was created while legacy plugins were migrating");
+
+            var next = installed.ToArray();
+            var changed = false;
+            for (var index = 0; index < next.Length; index++)
+            {
+                token.ThrowIfCancellationRequested();
+                var plugin = next[index];
+                if (plugin.RemoveOnRestart ||
+                    !plugin.Manifest.EntryPoints.Any(entry =>
+                        Environment.Matches(entry.UiFramework, entry.Platforms, entry.Architectures)))
+                    continue;
+
+                var directory = InstallDirectory(plugin);
+                var infoPath = Path.Combine(directory, "info.json");
+                var legacyPath = Path.Combine(directory, "plugin.json");
+                if (File.Exists(infoPath) || !File.Exists(legacyPath))
+                    continue;
+
+                try
+                {
+                    var manifest = await ReadManifestAsync(directory, token).ConfigureAwait(false);
+                    if (manifest.Id != plugin.Manifest.Id || manifest.Version != plugin.Manifest.Version)
+                        throw new InvalidDataException("Installed plugin manifest disagrees with installation record");
+                    var entry = GetEntry(manifest);
+                    var assemblyPath = Path.Combine(directory, PluginFiles.Relative(entry.Assembly));
+                    await using var assembly = File.OpenRead(assemblyPath);
+                    var download = new DirectDownload("dll", entry.Assembly,
+                        Convert.ToHexString(await SHA256.HashDataAsync(assembly, token).ConfigureAwait(false)).ToLowerInvariant(),
+                        assembly.Length);
+                    var converted = new DirectPluginInfo(manifest.SchemaVersion, manifest.Id, manifest.Name,
+                        manifest.Author, manifest.Description, manifest.Category, manifest.Version, manifest.ApiVersion,
+                        manifest.MinLauncherVersion, manifest.MaxLauncherVersion, manifest.Preview, manifest.Icon,
+                        manifest.License, [entry], manifest.Dependencies)
+                    {
+                        Channel = "stable",
+                        Changelog = "Migrated from a legacy ZIP plugin package.",
+                        LicenseFile = File.Exists(Path.Combine(directory, "LICENSE")) ? "LICENSE" : null,
+                        Download = download,
+                        Localizations = manifest.Localizations
+                    };
+                    await PluginFiles.WriteAsync(infoPath, converted, token).ConfigureAwait(false);
+                    next[index] = plugin with { Manifest = converted };
+                }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException
+                    or JsonException or ArgumentException or FormatException or BadImageFormatException or InvalidOperationException)
+                {
+                    next[index] = plugin with { Error = error.Message };
+                }
+                changed = true;
+            }
+
+            if (changed || indexNeedsMigration)
+            {
+                await PluginFiles.WriteAsync(statePath, new LocalIndex(1, next), token).ConfigureAwait(false);
+                installed = next;
+                loadedIndexPath = statePath;
+                indexNeedsMigration = false;
+            }
+        }
+        finally { gate.Release(); }
     }
 
     public async Task InstallAsync(PluginDetails detail, PluginRelease release, IProgress<long>? progress,

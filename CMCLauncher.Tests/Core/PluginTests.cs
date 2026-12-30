@@ -73,6 +73,31 @@ internal static class PluginTests
         var payload = Bundle(manifest);
         PluginPackage Package(byte[] bytes) => new("avalonia", ["windows"], ["x64"], packageUrl,
             Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(), bytes.Length);
+        var oldRoot = Path.Combine(root, "legacy-format");
+        var oldFolder = Guid.NewGuid().ToString("N");
+        var oldDirectory = Path.Combine(oldRoot, "Plugins", manifest.Id, oldFolder);
+        Directory.CreateDirectory(oldDirectory);
+        ZipFile.ExtractToDirectory(new MemoryStream(payload), oldDirectory);
+        await File.WriteAllTextAsync(Path.Combine(oldRoot, "Plugins", "installed.json"),
+            JsonSerializer.Serialize(new[] { new InstalledPlugin(manifest, oldFolder, false) }, PluginRegistry.Json), ct);
+        var oldStore = new PluginStore(oldRoot, http, environment, index);
+        var oldMarket = new PluginMarket<object>(oldStore, _ => throw new InvalidOperationException());
+        await oldMarket.InitializeAsync(ct);
+        var oldPlugin = oldStore.Installed.Single();
+        var oldPluginDirectory = oldStore.InstallDirectory(oldPlugin);
+        var convertedInfo = JsonSerializer.Deserialize<DirectPluginInfo>(
+            await File.ReadAllTextAsync(Path.Combine(oldPluginDirectory, "info.json"), ct), PluginRegistry.Json)!;
+        Check(oldPlugin.Manifest.Id == manifest.Id && convertedInfo.Download.Kind == "dll" &&
+            convertedInfo.Download.Path == entry.Assembly && convertedInfo.LicenseFile is null &&
+            File.Exists(Path.Combine(oldPluginDirectory, "plugin.json")) &&
+            File.Exists(Path.Combine(oldRoot, "plugins", "index.json")),
+            "Legacy ZIP plugin is converted to direct metadata without removing its original files");
+        using var migratedIndex = JsonDocument.Parse(
+            await File.ReadAllTextAsync(Path.Combine(oldRoot, "plugins", "index.json"), ct));
+        Check(await oldStore.ReadManifestAsync(oldPluginDirectory, ct) is DirectPluginInfo &&
+            migratedIndex.RootElement.GetProperty("schemaVersion").GetInt32() == 1,
+            "Converted plugin and legacy installation index use the current format");
+
         var release = new PluginRelease("1.0.0", "0.1", "1.0.5", null, false, "stable", DateTimeOffset.UtcNow,
             false, false, null, "Initial version", [Package(payload)], []);
         var alpha = release with { Version = "2.0.0-alpha.1", Channel = "alpha" };

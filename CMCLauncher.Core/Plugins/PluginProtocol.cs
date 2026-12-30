@@ -74,7 +74,7 @@ public record DirectPluginInfo : PluginManifest
     // 更新日志。/ The changelog.
     [JsonRequired] public string Changelog { get; init; } = null!;
     // 许可证文件。/ The license file.
-    [JsonRequired] public string LicenseFile { get; init; } = null!;
+    [JsonRequired] public string? LicenseFile { get; init; } = null!;
     // 下载信息。/ The download information.
     [JsonRequired] public DirectDownload Download { get; init; } = null!;
     // 插件 Logo。/ The plugin logo.

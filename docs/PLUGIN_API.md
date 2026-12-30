@@ -50,7 +50,9 @@ API 0.1 采用精确版本匹配。未来 API 变更应在宿主中显式声明�
 
 将 `plugin.json` 和所选平台的入口 DLL 放在 ZIP 根目录。托管私有 DLL 可随入口放置，也可放在 `dependencies/`。保留标准 .NET `.deps.json` 和 RID 布局，以便 `AssemblyDependencyResolver` 解析托管及原生依赖。宿主共享 API 和 UI 框架程序集，插件包可省略这些程序集。插件间版本依赖用于检查是否已安装并启用，程序集绑定仍走各自的加载上下文。
 
-宿主继续识别旧版 `Plugins/installed.json` 和已有 ZIP 插件。新写入的安装索引使用原子替换。首次运行新进程时验证已启用的待更新版本。如果新版本加载失败且旧版本仍可用，恢复旧记录。当前进程加载过的插件会保守地要求重启完成更新或卸载。卸载保留 `PluginData`。插件运行异常记录在独立日志中。原生崩溃和进程级异常可能影响启动器。
+宿主继续识别旧版 `Plugins/installed.json` 和已有 ZIP 插件。首次初始化时会验证兼容的旧 ZIP 插件，并在原安装目录生成直发格式的 `info.json`；原有 DLL、依赖、配置和 `plugin.json` 均保留。旧索引会原子转换为 `plugins/index.json`。Avalonia 与 WinUI 共用此迁移逻辑。新写入的安装索引使用原子替换。首次运行新进程时验证已启用的待更新版本。如果新版本加载失败且旧版本仍可用，恢复旧记录。当前进程加载过的插件会保守地要求重启完成更新或卸载。卸载保留 `PluginData`。插件运行异常记录在独立日志中。原生崩溃和进程级异常可能影响启动器。
+
+The host continues to recognize the legacy `Plugins/installed.json` index and installed ZIP plugins. On first initialization, compatible legacy ZIP plugins are validated and receive direct-format `info.json` metadata in place; their DLLs, dependencies, configuration, and original `plugin.json` are preserved. The legacy index is atomically converted to `plugins/index.json`. Avalonia and WinUI use the same migration logic. New installation-index writes use atomic replacement. Enabled pending updates are validated when a new process starts. If a new version fails to load and the previous version is still usable, the previous record is restored. Plugins loaded in the current process conservatively require a restart to complete updates or uninstalls. Uninstalling preserves `PluginData`. Plugin runtime errors are logged separately. Native crashes and process-level exceptions can affect the launcher.
 
 Windows 单文件发行版先解包启动器运行时，再以常规桌面程序启动。市场安装的 DLL 一直位于应用数据目录。常规桌面发布保持现有裁剪设定，WinUI 可选裁剪配置保留公共 API 程序集。
 
